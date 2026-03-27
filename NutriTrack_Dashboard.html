@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriTrack Pro — Dashboard Estratégico</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-500: #22C55E; --green-600: #16A34A; --green-700: #15803D;
+  --emerald-500: #10B981; --green-100: #DCFCE7; --green-50: #F0FDF4;
+  --slate-900: #0F172A; --slate-800: #1E293B; --slate-700: #334155;
+  --slate-600: #475569; --slate-500: #64748B; --slate-400: #94A3B8;
+  --slate-200: #E2E8F0; --slate-100: #F1F5F9; --slate-50: #F8FAFC;
+  --white: #FFFFFF; --red-500: #EF4444; --red-100: #FEE2E2;
+  --amber-500: #F59E0B; --amber-100: #FEF3C7; --blue-500: #3B82F6; --blue-100: #DBEAFE;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',sans-serif; background:var(--slate-50); color:var(--slate-900); }
+.sidebar {
+  position:fixed; left:0; top:0; bottom:0; width:260px;
+  background:linear-gradient(180deg,var(--slate-900),var(--slate-800));
+  padding:24px 16px; display:flex; flex-direction:column; z-index:100;
+}
+.logo { display:flex; align-items:center; gap:10px; margin-bottom:32px; padding:0 8px; }
+.logo-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--green-500),var(--emerald-500)); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:16px; }
+.logo-text { color:#fff; font-size:18px; font-weight:700; }
+.logo-text span { color:var(--green-500); }
+.nav-section { margin-bottom:24px; }
+.nav-label { color:var(--slate-500); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; padding:0 12px; margin-bottom:8px; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; cursor:pointer; color:var(--slate-400); font-size:14px; font-weight:500; transition:all .2s; }
+.nav-item:hover { background:rgba(255,255,255,.06); color:#fff; }
+.nav-item.active { background:rgba(34,197,94,.12); color:var(--green-500); }
+.nav-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.phase-badge { font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600; margin-left:auto; }
+.main { margin-left:260px; padding:24px 32px; min-height:100vh; }
+.header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+.header h1 { font-size:24px; font-weight:800; }
+.header-date { color:var(--slate-500); font-size:13px; }
+.phase-indicator { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; }
+.kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; margin-bottom:24px; }
+.kpi-card { background:#fff; border-radius:12px; padding:20px; border:1px solid var(--slate-200); position:relative; overflow:hidden; }
+.kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.kpi-card.green::before { background:linear-gradient(90deg,var(--green-500),var(--emerald-500)); }
+.kpi-card.amber::before { background:var(--amber-500); }
+.kpi-card.blue::before { background:var(--blue-500); }
+.kpi-card.red::before { background:var(--red-500); }
+.kpi-label { font-size:12px; color:var(--slate-500); font-weight:500; margin-bottom:4px; }
+.kpi-value { font-size:28px; font-weight:800; color:var(--slate-900); }
+.kpi-sub { font-size:11px; color:var(--slate-400); margin-top:4px; }
+.kpi-target { font-size:11px; color:var(--green-600); font-weight:600; margin-top:2px; }
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:24px; }
+.card { background:#fff; border-radius:12px; padding:24px; border:1px solid var(--slate-200); }
+.card-title { font-size:15px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+.card-title .icon { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; padding:8px 10px; color:var(--slate-500); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.5px; border-bottom:2px solid var(--slate-100); }
+td { padding:10px; border-bottom:1px solid var(--slate-100); color:var(--slate-700); }
+.status-badge { padding:3px 10px; border-radius:12px; font-size:11px; font-weight:600; white-space:nowrap; }
+.status-pending { background:var(--slate-100); color:var(--slate-600); }
+.status-active { background:var(--green-100); color:var(--green-700); }
+.status-warning { background:var(--amber-100); color:#92400E; }
+.status-critical { background:var(--red-100); color:#991B1B; }
+.progress-bar { height:6px; background:var(--slate-100); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--green-500),var(--emerald-500)); transition:width .6s; }
+.checklist-item { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px solid var(--slate-100); font-size:13px; color:var(--slate-700); }
+.checklist-item:last-child { border:none; }
+.check-box { width:18px; height:18px; border-radius:5px; border:2px solid var(--slate-300); flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s; margin-top:1px; }
+.check-box.checked { background:var(--green-500); border-color:var(--green-500); }
+.check-box.checked::after { content:'✓'; color:#fff; font-size:11px; font-weight:700; }
+.checklist-item.done { color:var(--slate-400); text-decoration:line-through; }
+.timeline { position:relative; padding-left:24px; }
+.timeline::before { content:''; position:absolute; left:8px; top:0; bottom:0; width:2px; background:var(--slate-200); }
+.timeline-item { position:relative; margin-bottom:20px; }
+.timeline-dot { position:absolute; left:-20px; top:4px; width:12px; height:12px; border-radius:50%; border:2px solid; }
+.timeline-item h4 { font-size:13px; font-weight:700; margin-bottom:2px; }
+.timeline-item p { font-size:12px; color:var(--slate-500); }
+.channel-bar { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.channel-name { width:80px; font-size:12px; font-weight:600; color:var(--slate-600); text-align:right; }
+.channel-track { flex:1; height:24px; background:var(--slate-100); border-radius:4px; overflow:hidden; position:relative; }
+.channel-fill { height:100%; border-radius:4px; display:flex; align-items:center; padding-left:8px; font-size:10px; font-weight:700; color:#fff; transition:width .8s; }
+.tab-row { display:flex; gap:4px; margin-bottom:16px; border-bottom:2px solid var(--slate-100); }
+.tab-btn { padding:8px 16px; font-size:13px; font-weight:600; color:var(--slate-500); cursor:pointer; border:none; background:none; border-bottom:2px solid transparent; margin-bottom:-2px; transition:all .2s; }
+.tab-btn.active { color:var(--green-600); border-bottom-color:var(--green-500); }
+.section { display:none; }
+.section.active { display:block; }
+.risk-item { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--slate-100); }
+.risk-level { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.risk-text { font-size:13px; color:var(--slate-700); flex:1; }
+.metric-ring { width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; margin:0 auto 8px; }
+.content-format { display:flex; align-items:center; gap:12px; padding:10px; border-radius:8px; margin-bottom:8px; background:var(--slate-50); }
+.format-icon { width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.format-info h4 { font-size:13px; font-weight:600; color:var(--slate-900); }
+.format-info p { font-size:11px; color:var(--slate-500); }
+.week-header { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+.week-num { background:linear-gradient(135deg,var(--green-500),var(--emerald-500)); color:#fff; padding:4px 12px; border-radius:6px; font-size:12px; font-weight:700; }
+@media(max-width:1200px) { .kpi-row{grid-template-columns:repeat(3,1fr);} }
+@media(max-width:900px) { .sidebar{display:none;} .main{margin-left:0;} .kpi-row{grid-template-columns:repeat(2,1fr);} .grid-2,.grid-3{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">N</div>
+    <div class="logo-text">NutriTrack <span>Pro</span></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Painel</div>
+    <div class="nav-item active" onclick="showSection('overview')">
+      <div class="nav-dot" style="background:var(--green-500)"></div> Visao Geral
+    </div>
+    <div class="nav-item" onclick="showSection('roadmap')">
+      <div class="nav-dot" style="background:var(--blue-500)"></div> Roadmap 90 Dias
+    </div>
+    <div class="nav-item" onclick="showSection('content')">
+      <div class="nav-dot" style="background:var(--amber-500)"></div> Conteudo
+    </div>
+    <div class="nav-item" onclick="showSection('product')">
+      <div class="nav-dot" style="background:var(--emerald-500)"></div> Produto
+    </div>
+    <div class="nav-item" onclick="showSection('acquisition')">
+      <div class="nav-dot" style="background:var(--blue-500)"></div> Aquisicao
+    </div>
+    <div class="nav-item" onclick="showSection('weekly')">
+      <div class="nav-dot" style="background:var(--green-500)"></div> Execucao Semanal
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Fase Atual</div>
+    <div style="padding:12px;background:rgba(34,197,94,.08);border-radius:10px;border:1px solid rgba(34,197,94,.2);">
+      <div style="color:var(--green-500);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Fase 1</div>
+      <div style="color:#fff;font-size:14px;font-weight:600;margin-top:4px;">Pre-Lancamento</div>
+      <div style="color:var(--slate-400);font-size:11px;margin-top:4px;">Semanas 1-4</div>
+      <div class="progress-bar" style="margin-top:8px;"><div class="progress-fill" style="width:25%"></div></div>
+      <div style="color:var(--slate-500);font-size:10px;margin-top:4px;">Semana 1 de 4</div>
+    </div>
+  </div>
+  <div style="margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,.08);">
+    <div style="color:var(--slate-500);font-size:11px;">Gerado em 27/03/2026</div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- OVERVIEW SECTION -->
+<div id="sec-overview" class="section active">
+  <div class="header">
+    <div>
+      <h1>Dashboard Estrategico</h1>
+      <div class="header-date">NutriTrack Pro — Primeiros 90 dias</div>
+    </div>
+    <div class="phase-indicator" style="background:var(--green-100);color:var(--green-700);">● Fase 1 — Pre-Lancamento</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card green">
+      <div class="kpi-label">Lista de Espera</div>
+      <div class="kpi-value" id="kpi-waitlist">0</div>
+      <div class="kpi-target">Meta: 1.000</div>
+      <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:0%" id="bar-waitlist"></div></div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Seguidores TikTok</div>
+      <div class="kpi-value" id="kpi-tiktok">0</div>
+      <div class="kpi-target">Meta: 5.000</div>
+      <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:0%;background:var(--blue-500)" id="bar-tiktok"></div></div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Videos Publicados</div>
+      <div class="kpi-value">0</div>
+      <div class="kpi-target">Meta S1: 21</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Dispositivos Testados</div>
+      <div class="kpi-value">0 / 20</div>
+      <div class="kpi-target">Trial Android</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Parceiros Confirmados</div>
+      <div class="kpi-value">0 / 15</div>
+      <div class="kpi-target">Mid-tier creators</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:var(--red-100);color:var(--red-500);">!</div> Top 10 Decisoes Criticas</div>
+      <table>
+        <tr><th>#</th><th>Decisao</th><th>Deadline</th><th>Status</th></tr>
+        <tr><td>1</td><td>Android-first ou dual-launch</td><td>Sem 1</td><td><span class="status-badge status-critical">Pendente</span></td></tr>
+        <tr><td>2</td><td>Trial 3 ou 7 dias</td><td>Sem 1</td><td><span class="status-badge status-critical">Pendente</span></td></tr>
+        <tr><td>3</td><td>Precisao declarada — qual numero</td><td>Sem 2</td><td><span class="status-badge status-pending">Sem 2</span></td></tr>
+        <tr><td>4</td><td>Preco de assinatura</td><td>Sem 3</td><td><span class="status-badge status-pending">Sem 3</span></td></tr>
+        <tr><td>5</td><td>Scanner hero feature unica</td><td>Sem 1</td><td><span class="status-badge status-critical">Pendente</span></td></tr>
+        <tr><td>6</td><td>Comunidade: WhatsApp ou Telegram</td><td>Sem 1</td><td><span class="status-badge status-critical">Pendente</span></td></tr>
+        <tr><td>7</td><td>Momento pedir review Store</td><td>Sem 4</td><td><span class="status-badge status-pending">Sem 4</span></td></tr>
+        <tr><td>8</td><td>Budget trafego pago</td><td>Sem 4</td><td><span class="status-badge status-pending">Sem 4</span></td></tr>
+        <tr><td>9</td><td>Criterios go/no-go lancamento</td><td>Sem 3</td><td><span class="status-badge status-pending">Sem 3</span></td></tr>
+        <tr><td>10</td><td>Selecao 15 parceiros mid-tier</td><td>Sem 3</td><td><span class="status-badge status-pending">Sem 3</span></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:var(--amber-100);color:var(--amber-500);">⚠</div> Riscos e Erros a Evitar</div>
+      <div class="risk-item"><div class="risk-level" style="background:var(--red-500)"></div><div class="risk-text"><strong>Trial quebrado no Android</strong> — testar em devices reais, nao emulador</div></div>
+      <div class="risk-item"><div class="risk-level" style="background:var(--red-500)"></div><div class="risk-text"><strong>Precisao inconsistente entre canais</strong> — um numero, uma fonte</div></div>
+      <div class="risk-item"><div class="risk-level" style="background:var(--amber-500)"></div><div class="risk-text"><strong>Instagram de volume sem qualidade</strong> — menos posts, mais padrao</div></div>
+      <div class="risk-item"><div class="risk-level" style="background:var(--amber-500)"></div><div class="risk-text"><strong>Desprioritizar TikTok apos viral</strong> — constancia obrigatoria</div></div>
+      <div class="risk-item"><div class="risk-level" style="background:var(--amber-500)"></div><div class="risk-text"><strong>Expandir antes de dominar BR</strong> — Brasil validado primeiro</div></div>
+      <div class="risk-item"><div class="risk-level" style="background:var(--blue-500)"></div><div class="risk-text"><strong>Nao impulsionar virais organicos</strong> — pago amplifica o que funciona</div></div>
+      <div class="risk-item"><div class="risk-level" style="background:var(--blue-500)"></div><div class="risk-text"><strong>Parceiros sem curadoria</strong> — template + roteiro obrigatorio</div></div>
+      <div class="risk-item"><div class="risk-level" style="background:var(--blue-500)"></div><div class="risk-text"><strong>Review na Store no momento errado</strong> — apos 3o scan</div></div>
+      <div class="risk-item"><div class="risk-level" style="background:var(--slate-400)"></div><div class="risk-text"><strong>Escalar sem retencao D7</strong> — medir antes de gastar</div></div>
+      <div class="risk-item"><div class="risk-level" style="background:var(--slate-400)"></div><div class="risk-text"><strong>Segundo app cedo demais</strong> — foco absoluto em um produto</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px">
+    <div class="card-title"><div class="icon" style="background:var(--green-100);color:var(--green-700);">★</div> 5 Metricas que Importam</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;text-align:center;">
+      <div>
+        <div class="metric-ring" style="border:4px solid var(--green-500);color:var(--green-600);">30%</div>
+        <div style="font-size:12px;font-weight:700;color:var(--slate-900)">Retencao D7</div>
+        <div style="font-size:11px;color:var(--slate-500)">Meta: >30%</div>
+      </div>
+      <div>
+        <div class="metric-ring" style="border:4px solid var(--emerald-500);color:var(--emerald-500);">8%</div>
+        <div style="font-size:12px;font-weight:700;color:var(--slate-900)">Trial → Pago</div>
+        <div style="font-size:11px;color:var(--slate-500)">Meta: >8%</div>
+      </div>
+      <div>
+        <div class="metric-ring" style="border:4px solid var(--blue-500);color:var(--blue-500);">R$2</div>
+        <div style="font-size:12px;font-weight:700;color:var(--slate-900)">CPI</div>
+        <div style="font-size:11px;color:var(--slate-500)">Meta: &lt;R$2,00</div>
+      </div>
+      <div>
+        <div class="metric-ring" style="border:4px solid var(--amber-500);color:var(--amber-500);">4.7</div>
+        <div style="font-size:12px;font-weight:700;color:var(--slate-900)">Nota Store</div>
+        <div style="font-size:11px;color:var(--slate-500)">Meta: >4.7 / 200+</div>
+      </div>
+      <div>
+        <div class="metric-ring" style="border:4px solid var(--green-500);color:var(--green-600);">500</div>
+        <div style="font-size:12px;font-weight:700;color:var(--slate-900)">Downloads/dia</div>
+        <div style="font-size:11px;color:var(--slate-500)">Meta semana 12</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROADMAP SECTION -->
+<div id="sec-roadmap" class="section">
+  <div class="header"><div><h1>Roadmap 90 Dias</h1><div class="header-date">3 fases — Pre-lancamento, Lancamento, Tracao</div></div></div>
+  <div class="grid-3">
+    <div class="card" style="border-top:3px solid var(--green-500)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><span class="status-badge status-active">Fase 1</span><strong style="font-size:14px;">Pre-Lancamento</strong></div>
+      <div style="font-size:12px;color:var(--slate-500);margin-bottom:12px;">Semanas 1–4 | Objetivo: produto estavel + 1.000 na lista</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--slate-800)">Construir</div>
+      <ul style="font-size:12px;color:var(--slate-600);padding-left:16px;margin-bottom:12px;line-height:1.8;">
+        <li>Scanner funcional + 500 alimentos testados</li><li>Onboarding ≤3 telas</li><li>Trial flow completo Android+iOS</li><li>Landing page com lista de espera</li><li>Links rastreados por canal</li>
+      </ul>
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--slate-800)">Medir</div>
+      <ul style="font-size:12px;color:var(--slate-600);padding-left:16px;line-height:1.8;">
+        <li>Inscritos lista de espera (meta: 1.000)</li><li>Seguidores TikTok (meta: 5.000)</li><li>Bugs de trial corrigidos</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--blue-500)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><span class="status-badge" style="background:var(--blue-100);color:#1E40AF">Fase 2</span><strong style="font-size:14px;">Lancamento</strong></div>
+      <div style="font-size:12px;color:var(--slate-500);margin-bottom:12px;">Semanas 5–8 | Objetivo: 3.000 downloads semana 1</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--slate-800)">Construir</div>
+      <ul style="font-size:12px;color:var(--slate-600);padding-left:16px;margin-bottom:12px;line-height:1.8;">
+        <li>Push review in-app (apos 3o scan)</li><li>Kit de parceiros (template+roteiro+link)</li><li>Dashboard interno de metricas</li>
+      </ul>
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--slate-800)">Medir</div>
+      <ul style="font-size:12px;color:var(--slate-600);padding-left:16px;line-height:1.8;">
+        <li>Downloads/dia (meta: 400+)</li><li>Trial starts/download (meta: >60%)</li><li>Reviews Store (meta: 100+)</li><li>Video >50K views no TikTok</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--amber-500)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><span class="status-badge status-warning">Fase 3</span><strong style="font-size:14px;">Tracao Inicial</strong></div>
+      <div style="font-size:12px;color:var(--slate-500);margin-bottom:12px;">Semanas 9–12 | Objetivo: retencao D7 >30% + CAC sustentavel</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--slate-800)">Construir</div>
+      <ul style="font-size:12px;color:var(--slate-600);padding-left:16px;margin-bottom:12px;line-height:1.8;">
+        <li>Streak/progresso semanal</li><li>Push D3, D7, D14</li><li>Relatorio semanal automatico</li><li>Dashboard de parceiros</li>
+      </ul>
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--slate-800)">Medir</div>
+      <ul style="font-size:12px;color:var(--slate-600);padding-left:16px;line-height:1.8;">
+        <li>Retencao D7 (meta: >30%)</li><li>LTV estimado</li><li>ROI trafego pago</li><li>NPS in-app (meta: >50)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT SECTION -->
+<div id="sec-content" class="section">
+  <div class="header"><div><h1>Plano de Conteudo</h1><div class="header-date">Narrativa central: "Saiba o que come. Sem complicar."</div></div></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:var(--green-100);color:var(--green-700);">▶</div> Formatos Prioritarios</div>
+      <div class="content-format"><div class="format-icon" style="background:var(--green-100)">🍽</div><div class="format-info"><h4>Revelacao Calorica</h4><p>Alimento BR cotidiano → scanner → numero → choque. 15-30s.</p></div></div>
+      <div class="content-format"><div class="format-icon" style="background:var(--blue-100)">😮</div><div class="format-info"><h4>Primeira Vez</h4><p>Pessoa real usando NutriTrack pela 1a vez. Reacao espontanea. 15-45s.</p></div></div>
+      <div class="content-format"><div class="format-icon" style="background:var(--amber-100)">⚔</div><div class="format-info"><h4>Duelo de Pratos</h4><p>"Burger King vs. PF: qual tem mais caloria?" Gera debate. 30-60s.</p></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:var(--blue-100);color:var(--blue-500);">📊</div> Volume por Canal</div>
+      <table>
+        <tr><th>Canal</th><th>Sem 1-4</th><th>Sem 5-8</th><th>Sem 9-12</th></tr>
+        <tr><td><strong>TikTok</strong></td><td>3-5/dia</td><td>5-8/dia</td><td>3-5/dia</td></tr>
+        <tr><td><strong>IG Reels</strong></td><td>1-2/dia</td><td>2-3/dia</td><td>2-3/dia</td></tr>
+        <tr><td><strong>YouTube</strong></td><td>—</td><td>—</td><td>1/semana</td></tr>
+        <tr><td><strong>WhatsApp</strong></td><td>3 msgs/sem</td><td>5 msgs/sem</td><td>3 msgs/sem</td></tr>
+      </table>
+      <div style="margin-top:16px;padding:12px;background:var(--green-50);border-radius:8px;border:1px solid var(--green-100);">
+        <div style="font-size:12px;font-weight:700;color:var(--green-700);margin-bottom:4px;">Metas Minimas</div>
+        <div style="font-size:12px;color:var(--slate-600);line-height:1.7;">Semana 4: 1 video >50K views<br>Semana 8: 1 video >200K views<br>Semana 12: formato viral replicavel</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT SECTION -->
+<div id="sec-product" class="section">
+  <div class="header"><div><h1>Plano de Produto</h1><div class="header-date">Features por prioridade</div></div></div>
+  <div class="grid-3">
+    <div class="card" style="border-top:3px solid var(--green-500)">
+      <div class="card-title" style="color:var(--green-700)">✓ Obrigatorias p/ Lancamento</div>
+      <div class="checklist-item"><div class="check-box"></div>Scanner de alimentos por foto (<3s)</div>
+      <div class="checklist-item"><div class="check-box"></div>Resultado: calorias + macros + contexto</div>
+      <div class="checklist-item"><div class="check-box"></div>Tracking diario (somar refeicoes)</div>
+      <div class="checklist-item"><div class="check-box"></div>Onboarding ≤3 telas</div>
+      <div class="checklist-item"><div class="check-box"></div>Trial flow Android + iOS</div>
+      <div class="checklist-item"><div class="check-box"></div>Push retencao D1, D3, D7</div>
+      <div class="checklist-item"><div class="check-box"></div>Pedido review in-app</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--amber-500)">
+      <div class="card-title" style="color:#92400E">◷ Podem Esperar</div>
+      <div class="checklist-item"><div class="check-box"></div>Historico semanal/mensal</div>
+      <div class="checklist-item"><div class="check-box"></div>Streak e gamificacao</div>
+      <div class="checklist-item"><div class="check-box"></div>Relatorio semanal automatico</div>
+      <div class="checklist-item"><div class="check-box"></div>Metas por macro</div>
+      <div class="checklist-item"><div class="check-box"></div>Apple Health / Google Fit</div>
+      <div class="checklist-item"><div class="check-box"></div>Barcode scanner</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--red-500)">
+      <div class="card-title" style="color:#991B1B">✕ NAO Construir Agora</div>
+      <div style="font-size:13px;color:var(--slate-600);line-height:1.9;">
+        <div style="padding:6px 0;border-bottom:1px solid var(--slate-100);">✕ Planos alimentares prontos</div>
+        <div style="padding:6px 0;border-bottom:1px solid var(--slate-100);">✕ Chat com nutricionista / IA</div>
+        <div style="padding:6px 0;border-bottom:1px solid var(--slate-100);">✕ Rede social / feed</div>
+        <div style="padding:6px 0;border-bottom:1px solid var(--slate-100);">✕ Versao web / PWA</div>
+        <div style="padding:6px 0;border-bottom:1px solid var(--slate-100);">✕ Wearables</div>
+        <div style="padding:6px 0;">✕ Marketplace de receitas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ACQUISITION SECTION -->
+<div id="sec-acquisition" class="section">
+  <div class="header"><div><h1>Plano de Aquisicao</h1><div class="header-date">Canais por prioridade de investimento</div></div></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:var(--green-100);color:var(--green-700);">📈</div> Canais Prioritarios</div>
+      <div class="channel-bar"><div class="channel-name">TikTok Org</div><div class="channel-track"><div class="channel-fill" style="width:95%;background:linear-gradient(90deg,var(--green-500),var(--emerald-500))">P1 — Principal</div></div></div>
+      <div class="channel-bar"><div class="channel-name">TikTok Ads</div><div class="channel-track"><div class="channel-fill" style="width:75%;background:var(--blue-500)">P2 — Escalar virais</div></div></div>
+      <div class="channel-bar"><div class="channel-name">Parceiros</div><div class="channel-track"><div class="channel-fill" style="width:60%;background:var(--emerald-500)">P3 — UGC crivel</div></div></div>
+      <div class="channel-bar"><div class="channel-name">ASO</div><div class="channel-track"><div class="channel-fill" style="width:50%;background:var(--amber-500)">P4 — Store ranking</div></div></div>
+      <div class="channel-bar"><div class="channel-name">IG Reels</div><div class="channel-track"><div class="channel-fill" style="width:30%;background:var(--slate-400)">P5 — Secundario</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:var(--blue-100);color:var(--blue-500);">🧪</div> Ordem de Testes</div>
+      <div class="timeline">
+        <div class="timeline-item"><div class="timeline-dot" style="background:var(--green-100);border-color:var(--green-500)"></div><h4>Sem 1-4: TikTok organico puro</h4><p>140 videos. 2 formatos. Encontrar o que viraliza.</p></div>
+        <div class="timeline-item"><div class="timeline-dot" style="background:var(--blue-100);border-color:var(--blue-500)"></div><h4>Sem 5-6: Impulsionar virais</h4><p>R$50-100 em videos >20K views. Medir CPI.</p></div>
+        <div class="timeline-item"><div class="timeline-dot" style="background:var(--emerald-500);border-color:var(--emerald-500)"></div><h4>Sem 5-8: Ativar parceiros</h4><p>15 criadores mid-tier. Downloads rastreados.</p></div>
+        <div class="timeline-item"><div class="timeline-dot" style="background:var(--amber-500);border-color:var(--amber-500)"></div><h4>Sem 7-8: ASO</h4><p>Otimizar titulo, descricao, screenshots.</p></div>
+        <div class="timeline-item"><div class="timeline-dot" style="background:var(--blue-500);border-color:var(--blue-500)"></div><h4>Sem 9-12: Escalar pago</h4><p>R$500→R$2.000/semana no formato vencedor.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WEEKLY EXECUTION SECTION -->
+<div id="sec-weekly" class="section">
+  <div class="header"><div><h1>Execucao Semanal</h1><div class="header-date">Fase 1 — Pre-Lancamento</div></div></div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="week-header"><span class="week-num">SEMANA 1</span><span style="font-size:13px;font-weight:600;">Fundacao</span></div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Decidir: Android-first ou dual-launch</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Decidir: trial 3 ou 7 dias</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Decidir: WhatsApp ou Telegram</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Scanner = hero feature (cortar resto)</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Criar perfil TikTok @nutritrackpro</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Landing page + lista de espera</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Links rastreados por canal</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>3 videos/dia TikTok (teasers)</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Grupo WhatsApp/Telegram early adopters</div>
+    </div>
+    <div class="card">
+      <div class="week-header"><span class="week-num">SEMANA 2</span><span style="font-size:13px;font-weight:600;">Produto + Conteudo</span></div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Testar scanner em 200 alimentos BR</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Decidir e publicar precisao real</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Finalizar onboarding (≤3 telas)</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>5 videos/dia TikTok (2 formatos)</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Abordar 10 criadores mid-tier</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Lista de espera: meta 300</div>
+    </div>
+    <div class="card">
+      <div class="week-header"><span class="week-num">SEMANA 3</span><span style="font-size:13px;font-weight:600;">QA + Parceiros</span></div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Trial em 20 dispositivos Android reais</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Corrigir todos os bugs</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Definir preco (semanal/mensal/anual)</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Criterios go/no-go</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Kit parceiros (template+roteiro+link)</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Confirmar 15 parceiros com data</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Lista de espera: meta 700</div>
+    </div>
+    <div class="card">
+      <div class="week-header"><span class="week-num">SEMANA 4</span><span style="font-size:13px;font-weight:600;">Pre-Lancamento Final</span></div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>QA final: trial, onboarding, scanner, pagamento</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Implementar review in-app (apos 3o scan)</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Preparar push p/ lista de espera</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Alinhar parceiros: mesma semana</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Go/no-go: lista >1.000? Trial >20 devices?</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Submeter app a Store</div>
+      <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked');this.parentElement.classList.toggle('done')"></div>Lista de espera: meta 1.000+</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>
+</body>
+</html>
